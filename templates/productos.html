@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Productos{% endblock %}
+{% block content %}
+
+<div class="topbar">
+  <div>
+    <h1>Catálogo de Productos</h1>
+    <p>Todos los productos disponibles para pedidos</p>
+  </div>
+  <div class="topbar-actions">
+    <a href="{{ url_for('exportar_productos') }}" class="btn btn-outline">⬇️ Exportar</a>
+    <a href="{{ url_for('nuevo_producto') }}" class="btn btn-primary">➕ Nuevo</a>
+  </div>
+</div>
+
+<!-- Filtros -->
+<form method="get" action="{{ url_for('filtrar_productos') }}">
+  <div class="filters-bar">
+    <div class="filter-group">
+      <label>Desde</label>
+      <input type="date" name="desde" value="{{ desde or '' }}">
+    </div>
+    <div class="filter-group">
+      <label>Hasta</label>
+      <input type="date" name="hasta" value="{{ hasta or '' }}">
+    </div>
+    <button type="submit" class="btn btn-primary btn-sm">🔍 Filtrar</button>
+    <a href="{{ url_for('productos') }}" class="btn btn-outline btn-sm">✖ Limpiar</a>
+  </div>
+</form>
+
+<div class="card">
+  <div class="card-header">
+    <h3>📦 Productos ({{ productos|length }})</h3>
+  </div>
+  <div class="card-body">
+    {% if productos %}
+    <table>
+      <thead>
+        <tr>
+          <th>Código</th>
+          <th>Nombre</th>
+          <th>Categoría</th>
+          <th>Proveedor</th>
+          <th>Compra</th>
+          <th>Venta</th>
+          <th>Stock</th>
+          <th>Ingreso</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in productos %}
+        <tr>
+          <td><span class="codigo-tag">{{ p.codigo }}</span></td>
+          <td><strong>{{ p.nombre }}</strong></td>
+          <td>{{ p.categoria }}</td>
+          <td>{{ p.proveedor_nombre or '—' }}</td>
+          <td>S/ {{ "%.2f"|format(p.precio_compra) }}</td>
+          <td>S/ {{ "%.2f"|format(p.precio_venta) }}</td>
+          <td>
+            {% if p.stock <= p.stock_minimo %}
+              <span class="badge badge-warning">{{ p.stock }}</span>
+            {% else %}
+              <span class="badge badge-ok">{{ p.stock }}</span>
+            {% endif %}
+          </td>
+          <td>{{ p.fecha_ingreso }}</td>
+          <td>
+            <a href="{{ url_for('editar_producto', id=p.id) }}" class="btn btn-outline btn-sm">✏️</a>
+            <a href="{{ url_for('eliminar_producto', id=p.id) }}"
+               class="btn btn-danger btn-sm"
+               onclick="return confirm('¿Eliminar este producto?')">🗑️</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+      <div class="icon">📦</div>
+      <p>No se encontraron productos con esos filtros.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

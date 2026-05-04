@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Nuevo Producto{% endblock %}
+{% block content %}
+
+<div class="topbar">
+  <div>
+    <h1>Registrar Producto</h1>
+    <p>Agregar un producto al catálogo</p>
+  </div>
+  <a href="{{ url_for('productos') }}" class="btn btn-outline">← Volver</a>
+</div>
+
+<div class="form-card">
+  <form method="post" action="{{ url_for('guardar_producto') }}">
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Código</label>
+        <input type="text" name="codigo" placeholder="PRD-XXX" required>
+      </div>
+      <div class="form-group">
+        <label>Nombre del Producto</label>
+        <input type="text" name="nombre" placeholder="Nombre completo" required>
+      </div>
+      <div class="form-group">
+        <label>Categoría</label>
+        <select name="categoria" required>
+          <option value="">Seleccionar...</option>
+          <option>Electrónica</option>
+          <option>Periféricos</option>
+          <option>Audio</option>
+          <option>Almacenamiento</option>
+          <option>Componentes</option>
+          <option>Redes</option>
+          <option>Mobiliario</option>
+          <option>Accesorios</option>
+          <option>Energía</option>
+          <option>Video</option>
+          <option>Cables</option>
+          <option>Iluminación</option>
+          <option>Impresión</option>
+          <option>Tablets</option>
+          <option>Otro</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Proveedor</label>
+        <select name="proveedor_id">
+          <option value="">Sin proveedor</option>
+          {% for prov in proveedores %}
+            <option value="{{ prov.id }}">{{ prov.nombre }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Precio de Compra (S/)</label>
+        <input type="number" name="precio_compra" step="0.01" min="0" placeholder="0.00" required>
+      </div>
+      <div class="form-group">
+        <label>Precio de Venta (S/)</label>
+        <input type="number" name="precio_venta" step="0.01" min="0" placeholder="0.00" required>
+      </div>
+      <div class="form-group">
+        <label>Stock Actual</label>
+        <input type="number" name="stock" min="0" placeholder="0" required>
+      </div>
+      <div class="form-group">
+        <label>Stock Mínimo</label>
+        <input type="number" name="stock_minimo" min="0" placeholder="5" required>
+      </div>
+      <div class="form-group">
+        <label>Fecha de Ingreso</label>
+        <input type="date" name="fecha_ingreso" required>
+      </div>
+      <div class="form-group full">
+        <label>Descripción</label>
+        <textarea name="descripcion" placeholder="Descripción del producto..."></textarea>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">💾 Guardar Producto</button>
+      <a href="{{ url_for('productos') }}" class="btn btn-outline">Cancelar</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

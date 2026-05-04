@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% block title %}Nuevo Pedido{% endblock %}
+{% block content %}
+
+<div class="topbar">
+  <div>
+    <h1>Registrar Nuevo Pedido</h1>
+    <p>Orden de compra del cliente</p>
+  </div>
+  <a href="{{ url_for('pedidos') }}" class="btn btn-outline">← Volver</a>
+</div>
+
+<div class="form-card">
+  <form method="post" action="{{ url_for('guardar_pedido') }}">
+    <div class="form-grid">
+      <div class="form-group">
+        <label>N° de Pedido</label>
+        <input type="text" name="numero_pedido" value="{{ numero }}" required>
+      </div>
+      <div class="form-group">
+        <label>Cliente</label>
+        <select name="cliente_id" required>
+          <option value="">Seleccionar cliente...</option>
+          {% for c in clientes %}
+            <option value="{{ c.id }}">{{ c.nombre }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Fecha del Pedido</label>
+        <input type="date" name="fecha_pedido" required>
+      </div>
+      <div class="form-group full">
+        <label>Notas / Instrucciones</label>
+        <textarea name="notas" placeholder="Instrucciones de entrega, detalles especiales..."></textarea>
+      </div>
+    </div>
+
+    <!-- PRODUCTOS DEL PEDIDO -->
+    <div style="margin-top:24px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <h3 style="font-size:.95rem;font-weight:600">🛍️ Productos del Pedido</h3>
+        <button type="button" class="btn btn-outline btn-sm" onclick="addRow()">➕ Agregar producto</button>
+      </div>
+
+      <div id="productos-container">
+        <!-- Fila inicial -->
+        <div class="producto-row">
+          <div>
+            <label style="font-size:.7rem;color:var(--muted);font-weight:600">PRODUCTO</label>
+            <select name="producto_id[]" onchange="setPrecio(this)" required>
+              <option value="">Seleccionar...</option>
+              {% for p in productos %}
+                <option value="{{ p.id }}" data-precio="{{ p.precio_venta }}" data-stock="{{ p.stock }}">
+                  {{ p.nombre }} (Stock: {{ p.stock }})
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+          <div>
+            <label style="font-size:.7rem;color:var(--muted);font-weight:600">CANT.</label>
+            <input type="number" name="cantidad[]" min="1" value="1" oninput="calcTotal()" required>
+          </div>
+          <div>
+            <label style="font-size:.7rem;color:var(--muted);font-weight:600">PRECIO (S/)</label>
+            <input type="number" name="precio_unitario[]" step="0.01" value="0" oninput="calcTotal()" required>
+          </div>
+          <div>
+            <label style="font-size:.7rem;color:var(--muted);font-weight:600">SUBTOTAL</label>
+            <input type="number" readonly value="0.00" style="background:#f8fafc;cursor:default" class="subtotal">
+          </div>
+          <button type="button" class="remove-row" onclick="removeRow(this)">✕</button>
+        </div>
+      </div>
+
+      <div class="total-box" style="margin-top:12px">
+        <div class="label">Total del Pedido</div>
+        <div class="total-value">S/ <span id="grand-total">0.00</span></div>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">💾 Registrar Pedido</button>
+      <a href="{{ url_for('pedidos') }}" class="btn btn-outline">Cancelar</a>
+    </div>
+  </form>
+</div>
+
+<script>
+const productosData = {
+  {% for p in productos %}
+  "{{ p.id }}": { precio: {{ p.precio_venta }}, stock: {{ p.stock }} },
+  {% endfor %}
+};
+
+function setPrecio(sel) {
+  const row = sel.closest('.producto-row');
+  const id = sel.value;
+  if (id && productosData[id]) {
+    row.querySelector('input[name="precio_unitario[]"]').value = productosData[id].precio;
+  }
+  calcTotal();
+}
+
+function calcTotal() {
+  let grand = 0;
+  document.querySelectorAll('.producto-row').forEach(row => {
+    const cant  = parseFloat(row.querySelector('input[name="cantidad[]"]').value) || 0;
+    const precio = parseFloat(row.querySelector('input[name="precio_unitario[]"]').value) || 0;
+    const sub = cant * precio;
+    row.querySelector('.subtotal').value = sub.toFixed(2);
+    grand += sub;
+  });
+  document.getElementById('grand-total').textContent = grand.toFixed(2);
+}
+
+function addRow() {
+  const template = document.querySelector('.producto-row').cloneNode(true);
+  template.querySelector('select').value = '';
+  template.querySelector('input[name="cantidad[]"]').value = 1;
+  template.querySelector('input[name="precio_unitario[]"]').value = 0;
+  template.querySelector('.subtotal').value = '0.00';
+  document.getElementById('productos-container').appendChild(template);
+}
+
+function removeRow(btn) {
+  const rows = document.querySelectorAll('.producto-row');
+  if (rows.length > 1) { btn.closest('.producto-row').remove(); calcTotal(); }
+}
+</script>
+{% endblock %}

@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Pedidos{% endblock %}
+{% block content %}
+
+<div class="topbar">
+  <div>
+    <h1>Órdenes de Pedido</h1>
+    <p>Gestión de pedidos de clientes</p>
+  </div>
+  <div class="topbar-actions">
+    <a href="{{ url_for('exportar_pedidos') }}" class="btn btn-outline">⬇️ Exportar</a>
+    <a href="{{ url_for('nuevo_pedido') }}" class="btn btn-primary">📝 Nuevo Pedido</a>
+  </div>
+</div>
+
+<!-- Filtro por estado -->
+<div class="filters-bar">
+  <div class="filter-group">
+    <label>Filtrar por Estado</label>
+    <select onchange="location.href='{{ url_for('pedidos') }}?estado='+this.value">
+      <option value="" {% if not estado_filtro %}selected{% endif %}>Todos</option>
+      {% for e in ['pendiente','procesando','enviado','entregado','cancelado'] %}
+        <option value="{{ e }}" {% if estado_filtro == e %}selected{% endif %}>{{ e|capitalize }}</option>
+      {% endfor %}
+    </select>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h3>🛒 Pedidos ({{ pedidos|length }})</h3>
+  </div>
+  <div class="card-body">
+    {% if pedidos %}
+    <table>
+      <thead>
+        <tr>
+          <th>N° Pedido</th>
+          <th>Cliente</th>
+          <th>Fecha Pedido</th>
+          <th>Fecha Envío</th>
+          <th>Total</th>
+          <th>Estado</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in pedidos %}
+        <tr>
+          <td><span class="codigo-tag">{{ p.numero_pedido }}</span></td>
+          <td><strong>{{ p.cliente_nombre or '—' }}</strong></td>
+          <td>{{ p.fecha_pedido }}</td>
+          <td>{{ p.fecha_envio or '—' }}</td>
+          <td><strong>S/ {{ "%.2f"|format(p.total) }}</strong></td>
+          <td><span class="badge badge-{{ p.estado }}">{{ p.estado|capitalize }}</span></td>
+          <td>
+            <a href="{{ url_for('detalle_pedido', id=p.id) }}" class="btn btn-primary btn-sm">👁️ Ver</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+      <div class="icon">🛒</div>
+      <p>No hay pedidos con ese estado.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
